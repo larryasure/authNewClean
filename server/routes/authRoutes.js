@@ -3,6 +3,7 @@ import {
   changePassword,
   deleteAccount,
   forgotPassword,
+  googleAuth,
   resendVerification,
   resetPassword,
   signin,
@@ -18,6 +19,7 @@ const router = express.Router();
 
 router.post("/signup", signup);
 router.post("/signin", signin);
+router.post("google/", googleAuth)
 router.post("/resetpassword/:token", resetPassword);
 router.post("/forgotpassword", forgotPassword);
 router.post("/change-password", protect, changePassword);

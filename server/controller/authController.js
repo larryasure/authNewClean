@@ -1,16 +1,73 @@
-import User from "../models/userModel.js";
 import bcrypt from "bcryptjs";
+import { OAuth2Client } from "google-auth-library";
 import jwt from "jsonwebtoken";
-import { transporter } from "./emailConfig.js";
 import cloudinary from "../config/cloudinary.js";
-import Transaction from "../models/transactionModel.js";
 import Budget from "../models/budgetModel.js";
-import {OAuth2Client} from 'google-auth-library'
+import Transaction from "../models/transactionModel.js";
+import User from "../models/userModel.js";
+import { transporter } from "./emailConfig.js";
 
-const client = OAuth2Client(process.env.GOOGLE_CLIENT_ID)
+const client = OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
+export const googleAuth = async (req, res) => {
+  try {
+    const token = req.body;
 
-e
+    if (!token) return res.status(400).json({ message: "Token Missing" });
+
+    const ticket = await client.verifyToken({
+      IdToken: token,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+
+    const payload = ticket.payload();
+
+    const { email, name, picture, sub: googleId, email_verified } = payload;
+
+    if (!email_verified)
+      return res.status(400).json({ message: "Email not verified" });
+
+    const user = await User.findOne({ email });
+
+    if (!user) {
+      user = new User({
+        name,
+        email,
+        avatar: picture,
+        googleId,
+        provider: "local",
+        email_verified: true,
+      });
+
+      await user.save();
+    } else if (!user.googleId) {
+      user.googleId = googleId;
+      user.provider = "google";
+      user.avatar = user.avatar || picture;
+      await user.save();
+    }
+
+    const jwtToken = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+      expiresIn: "7d",
+    });
+
+    return res.status(200).json({
+      message: "Google Authentication Successful",
+      token: jwtToken,
+      user: {
+        id: user._id,
+        email: user.email,
+        name: user.name,
+        avatar: user.avatar,
+        emailVerified: user.emailVerified,
+        provider: user.provider,
+      },
+    });
+  } catch (error) {
+    console.error("GOOGLE AUTH ERROR", error);
+    res.status(500).json({ message: "Google Authentication Failed" });
+  }
+};
 
 export const signup = async (req, res) => {
   try {
@@ -142,10 +199,10 @@ export const signin = async (req, res) => {
 //       subject: "Password  Reset Request",
 //       html: `
 //   <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px; border: 1px solid #e5e7eb; border-radius: 16px;">
-    
+
 //     <h1 style="color: #var(--brand)); font-size: 24px; margin-bottom: 4px;">Sloth</h1>
 //     <hr style="border: none; border-top: 1px solid #e5e7eb; margin-bottom: 24px;" />
-    
+
 //     <h2 style="font-size: 20px; color: #111827;">Reset Your Password</h2>
 //     <p style="color: #6b7280; font-size: 15px;">
 //       We received a request to reset your password. Click the button below to choose a new one.
@@ -316,7 +373,7 @@ export const resendVerification = async (req, res) => {
       from: process.env.EMAIL_USER,
       to: user.email,
       subject: "Verify Your Email",
-      html:`
+      html: `
       
       <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px; border: 1px solid #e5e7eb; border-radius: 16px;">
           <h1 style="color: #var(--brand)); font-size: 24px; margin-bottom: 4px;">Sloth</h1>
@@ -418,5 +475,3 @@ export const updateProfile = async (req, res) => {
     res.status(500).json({ message: "Server Error" });
   }
 };
-
-
