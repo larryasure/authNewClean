@@ -61,7 +61,7 @@ export default function VerifyEmail() {
           )}
 
           {!success && message !== "Verifying Your Email..." && (
-            <NavLink className="text-[var(--brand)] text-sm underline font-semibold">
+            <NavLink className="text-[var(--brand)] text-sm underline font-semibold bg-b">
               Back to sign in
             </NavLink>
           )}

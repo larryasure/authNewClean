@@ -65,13 +65,13 @@ export default function Budget() {
       const token = localStorage.getItem("token");
       const apiUrl = import.meta.env.VITE_API_URL;
 
-      const res = await fetch(`${apiUrl}/api/budgets/${id}`, {
+      const res = await fetch(`${apiUrl}/api/budgets/${id}/`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
 
       if (res.ok) {
-        setBudgets(budgets.filter((b) => b._id !== id));
+        setBudgets(budgets.filter((b) => b.id !== id));
       }
     } catch (error) {
       console.error("Failed to delete budget", error);

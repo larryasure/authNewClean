@@ -1,12 +1,11 @@
-import React, { useEffect, useState } from "react";
-import logo from "../assets/Logomark.png";
+import { GoogleLogin } from "@react-oauth/google";
+import { Eye, EyeOff } from "lucide-react";
+import { useContext, useEffect, useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import arrowRight from "../assets/arroRight.png";
 import email from "../assets/email.png";
 import password from "../assets/lockPassword.png";
-import { Eye, EyeOff } from "lucide-react";
-import arrowRight from "../assets/arroRight.png";
-import google from "../assets/Vector (4).png";
-import { NavLink, useNavigate } from "react-router-dom";
-import { useContext } from "react";
+import logo from "../assets/Logomark.png";
 import { AuthContext } from "../Context/AuthContext";
 
 export default function SignUp() {
@@ -208,10 +207,39 @@ export default function SignUp() {
                 <span className=" border-t w-1/2 border-gray-300"></span>
               </div>
 
-              <div className="flex items-center gap-3 justify-center border border-gray-300 rounded-3xl py-1.5 ">
-                <img src={google} alt="google Icon" className="w-5 h-5 " />
-                <button>Sign In With Google</button>
-              </div>
+              <GoogleLogin
+                onSuccess={async (credentialResponse) => {
+                  try {
+                    const res = await fetch(
+                      "http://localhost:5000/api/auth/google",
+                      {
+                        method: "POST",
+                        headers: {
+                          "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({
+                          token: credentialResponse.credential,
+                        }),
+                      },
+                    );
+
+                    const data = await res.json();
+
+                    console.log("Google login response:", data);
+
+                    localStorage.setItem("token", data.token);
+
+                    setSuccess("Login Successful!");
+
+                    setTimeout(() => {
+                      navigate("/dashboard");
+                    }, 2000);
+                  } catch (error) {
+                    console.error("Google login error:", error);
+                  }
+                }}
+                onError={() => console.log("Login Failed")}
+              />
             </div>
           </form>
         </div>

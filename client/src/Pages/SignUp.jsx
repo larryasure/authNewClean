@@ -1,13 +1,13 @@
-import React, { useContext, useEffect, useState } from "react";
-import logo from "../assets/Logomark.png";
-import email from "../assets/email.png";
-import password from "../assets/lockPassword.png";
+import { GoogleLogin } from "@react-oauth/google";
 import { Eye, EyeOff } from "lucide-react";
-import arrowRight from "../assets/arroRight.png";
-import google from "../assets/Vector (4).png";
-import profile from "../assets/profile.png";
+import { useContext, useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { AuthContext } from "../Context/AuthContext";
+import logo from "../assets/Logomark.png";
+import arrowRight from "../assets/arroRight.png";
+import email from "../assets/email.png";
+import password from "../assets/lockPassword.png";
+import profile from "../assets/profile.png";
 
 export default function SignUp() {
   const [showPassword, setShowPassword] = useState(false);
@@ -115,7 +115,7 @@ export default function SignUp() {
           </div>
 
           <form action="" onSubmit={handleSubmit} className="mt-4 space-y-1">
-          <label htmlFor="name" className="flex  flex-col space-y-1 ">
+            <label htmlFor="name" className="flex  flex-col space-y-1 ">
               <span className="font-bold text-black/80 text-sm">Full Name</span>
 
               <div className="relative">
@@ -312,11 +312,34 @@ export default function SignUp() {
                 <p>Or</p>
                 <span className=" border-t w-1/2 border-gray-300"></span>
               </div>
-
+              {/* 
               <div className="flex items-center gap-3 justify-center border border-gray-300 rounded-3xl py-1.5 ">
                 <img src={google} alt="google Icon" className="w-5 h-5 " />
                 <button>Sign Up With Google</button>
-              </div>
+              </div> */}
+
+              <GoogleLogin
+                onSuccess={async (credentialResponse) => {
+                  const res = await fetch("/api/auth/google", {
+                    method: "POST",
+                    headers: {
+                      "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                      token: credentialResponse.credential,
+                    }),
+                  });
+
+                  const data = await res.json();
+
+                  console.log(data);
+
+                  localStorage.setItem("token", data.token);
+                }}
+                onError={() => {
+                  console.log("Login Failed");
+                }}
+              />
             </div>
           </form>
         </div>

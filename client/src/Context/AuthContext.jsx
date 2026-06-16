@@ -61,7 +61,7 @@ export default function AuthProvider({ children }) {
     try {
       const token = localStorage.getItem("token");
 
-      const res = await fetch(`${baseUrl}/update-profile`, {
+      const res = await fetch(`${baseUrl}/main-profile`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

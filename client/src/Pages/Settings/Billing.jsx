@@ -1,5 +1,4 @@
 import { Check, Clock, WalletCards } from "lucide-react";
-import React from "react";
 
 export default function Billing() {
   return (
@@ -213,12 +212,20 @@ export default function Billing() {
             <h3 className="text-lg font-semibold text-gray-800">
               Payments coming soon
             </h3>
-            
-            <div className="flex items-center gap-1.5">
-              <span className="w-4 h-4 rounded-full bg-[var(--brand)] animate-bounce" style={{animationDelay: '0ms'}}></span>
-              <span className="w-4 h-4 rounded-full bg-[var(--brand)]   animate-bounce"style={{animationDelay: '150ms'}}></span>
-              <span className="w-4 h-4 rounded-full bg-[var(--brand)] animate-bounce" style={{animationDelay: '300ms'}}></span>
 
+            <div className="flex items-center gap-1.5">
+              <span
+                className="w-4 h-4 rounded-full bg-[var(--brand)] animate-bounce"
+                style={{ animationDelay: "0ms" }}
+              ></span>
+              <span
+                className="w-4 h-4 rounded-full bg-[var(--brand)]   animate-bounce"
+                style={{ animationDelay: "150ms" }}
+              ></span>
+              <span
+                className="w-4 h-4 rounded-full bg-[var(--brand)] animate-bounce"
+                style={{ animationDelay: "300ms" }}
+              ></span>
             </div>
           </div>
           <p className="text-sm text-gray-400 font-medium max-w-sm leading-relaxed">

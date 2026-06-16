@@ -7,27 +7,31 @@ import Transaction from "../models/transactionModel.js";
 import User from "../models/userModel.js";
 import { transporter } from "./emailConfig.js";
 
-const client = OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 export const googleAuth = async (req, res) => {
   try {
-    const token = req.body;
+    const { token } = req.body;
 
     if (!token) return res.status(400).json({ message: "Token Missing" });
 
-    const ticket = await client.verifyToken({
-      IdToken: token,
+    const ticket = await client.verifyIdToken({
+      idToken: token,
       audience: process.env.GOOGLE_CLIENT_ID,
     });
 
-    const payload = ticket.payload();
+    const payload = ticket.getPayload();
 
     const { email, name, picture, sub: googleId, email_verified } = payload;
 
     if (!email_verified)
       return res.status(400).json({ message: "Email not verified" });
 
-    const user = await User.findOne({ email });
+    let user = await User.findOne({ email });
+
+    if (user && user.googleId && user.googleId !== "googleId") {
+    return res.status(400).json({message: "Account already exist with a different Google Account"})
+  }
 
     if (!user) {
       user = new User({
@@ -35,8 +39,8 @@ export const googleAuth = async (req, res) => {
         email,
         avatar: picture,
         googleId,
-        provider: "local",
-        email_verified: true,
+        provider: "google",
+        emailVerified: true,
       });
 
       await user.save();
@@ -45,6 +49,13 @@ export const googleAuth = async (req, res) => {
       user.provider = "google";
       user.avatar = user.avatar || picture;
       await user.save();
+    } else {
+      if (!user.googleId) {
+        user.googleId = googleId;
+        user.provider = "google";
+        user.avatar = avatar || picture
+        await user.save()
+      }
     }
 
     const jwtToken = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
@@ -147,6 +158,9 @@ export const signin = async (req, res) => {
 
     if (!isMatch) return res.status(400).json({ message: "Invalid Password" });
 
+    if (user.provider === "google") {
+      return res.status(400).json({message: "Please Sign in with Google"})
+    }
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
       expiresIn: "7d",
     });

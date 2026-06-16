@@ -1,37 +1,38 @@
+import { GoogleOAuthProvider } from "@react-oauth/google";
+import "leaflet/dist/leaflet.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "./index.css";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import Rootlayout from "./roots/Rootlayout.jsx";
-import Home from "./Pages/Home.jsx";
-import SignUp from "./Pages/SignUp.jsx";
-import SignIn from "./Pages/SignIn.jsx";
-import ForgotPassword from "./Pages/ForgotPassword.jsx";
 import AuthProvider from "./Context/AuthContext.jsx";
+import AuthModalProvider from "./Context/AuthModalContext.jsx";
+import ThemeProvider from "./Context/ThemeContext.jsx";
+import "./index.css";
+import About from "./Pages/About.jsx";
+import Contact from "./Pages/Contact.jsx";
+import AddTransactions from "./Pages/dashboard/AddTransactions.jsx";
+import Budget from "./Pages/dashboard/Budget.jsx";
 import Dashboard from "./Pages/dashboard/Dashboard.jsx";
-import Profile from "./Pages/dashboard/Profile.jsx";
+import Export from "./Pages/dashboard/Export.jsx";
 import Layout from "./Pages/dashboard/Layout.jsx";
 import Logout from "./Pages/dashboard/Logout.jsx";
+import Profile from "./Pages/dashboard/Profile.jsx";
 import Reports from "./Pages/dashboard/Reports.jsx";
-import AddTransactions from "./Pages/dashboard/AddTransactions.jsx";
+import Settings from "./Pages/dashboard/Settings.jsx";
 import Transactions from "./Pages/dashboard/Transactions.jsx";
 import ErrorPage from "./Pages/ErrorPage.jsx";
-import Settings from "./Pages/dashboard/Settings.jsx";
-import Pricing from "./Pages/Pricing.jsx";
 import Feature from "./Pages/Feature.jsx";
-import Contact from "./Pages/Contact.jsx";
-import About from "./Pages/About.jsx";
-import AuthModalProvider from "./Context/AuthModalContext.jsx";
-import Budget from "./Pages/dashboard/Budget.jsx";
-import Export from "./Pages/dashboard/Export.jsx";
-import Security from "./Pages/Settings/Security.jsx";
-import Notifications from "./Pages/Settings/Notifications.jsx";
+import ForgotPassword from "./Pages/ForgotPassword.jsx";
+import Home from "./Pages/Home.jsx";
+import Pricing from "./Pages/Pricing.jsx";
+import ResetPassword from "./Pages/ResetPassword.jsx";
 import Appearances from "./Pages/Settings/Appearances.jsx";
 import Billing from "./Pages/Settings/Billing.jsx";
-import ResetPassword from "./Pages/ResetPassword.jsx";
+import Notifications from "./Pages/Settings/Notifications.jsx";
+import Security from "./Pages/Settings/Security.jsx";
+import SignIn from "./Pages/SignIn.jsx";
+import SignUp from "./Pages/SignUp.jsx";
 import VerifyEmail from "./Pages/VerifyEmail.jsx";
-import ThemeProvider from "./Context/ThemeContext.jsx";
-import 'leaflet/dist/leaflet.css';
+import Rootlayout from "./roots/Rootlayout.jsx";
 
 const router = createBrowserRouter([
   {
@@ -85,7 +86,9 @@ createRoot(document.getElementById("root")).render(
     <AuthProvider>
       <AuthModalProvider>
         <ThemeProvider>
-          <RouterProvider router={router} />
+          <GoogleOAuthProvider clientId="921707448258-2712gamaj2sdvajeanfn8qe9na7as95a.apps.googleusercontent.com">
+            <RouterProvider router={router} />
+          </GoogleOAuthProvider>
         </ThemeProvider>
       </AuthModalProvider>
     </AuthProvider>

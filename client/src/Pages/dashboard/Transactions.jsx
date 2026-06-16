@@ -55,7 +55,7 @@ export default function Transactions() {
       const res = await fetch(
         `${apiUrl}/api/transactions/${selectedTransactions._id}`,
         {
-          : "PUT",
+          method: "PUT",
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
@@ -93,7 +93,7 @@ export default function Transactions() {
       const apiUrl = import.meta.env.VITE_API_URL;
 
       const res = await fetch(`${apiUrl}/api/transactions/${id}`, {
-        : "DELETE",
+        method: "DELETE",
         headers: {
           Authorization: `Bearer ${token}`,
         },
